@@ -1,13 +1,13 @@
 package com.example.kbswitch;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
@@ -26,23 +26,22 @@ public class MainActivity extends Activity {
         }
         String current = Settings.Secure.getString(
                 getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
-        String target = current != null && current.startsWith("com.google.android.inputmethod.latin/")
-                ? "com.samsung.android.honeyboard"
-                : "com.google.android.inputmethod.latin";
+        boolean onSamsung = current != null
+                && current.startsWith("com.samsung.android.honeyboard/");
+        // prefix also matches cloned Gboard
+        String target = onSamsung
+                ? "com.google.android.inputmethod.latin"
+                : "com.samsung.android.honeyboard";
 
         InputMethodManager imm = getSystemService(InputMethodManager.class);
         for (InputMethodInfo info : imm.getEnabledInputMethodList()) {
-            if (info.getPackageName().equals(target)
+            if (info.getPackageName().startsWith(target)
                     && SwitchService.instance.getSoftKeyboardController()
                             .switchToInputMethod(info.getId())) {
                 finish();
                 return;
             }
         }
-        String report = "Current: " + current + "\nTarget: " + target + "\nSeen:";
-        for (InputMethodInfo info : imm.getEnabledInputMethodList()) {
-            report += "\n" + info.getId();
-        }
-        new AlertDialog.Builder(this).setMessage(report).show();
+        Toast.makeText(this, "Switch failed", Toast.LENGTH_LONG).show();
     }
 }
