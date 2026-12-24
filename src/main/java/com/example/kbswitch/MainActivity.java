@@ -1,13 +1,13 @@
 package com.example.kbswitch;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
-import android.widget.Toast;
 
 public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
@@ -39,6 +39,10 @@ public class MainActivity extends Activity {
                 return;
             }
         }
-        Toast.makeText(this, "Enable both keyboards first", Toast.LENGTH_LONG).show();
+        String report = "Current: " + current + "\nTarget: " + target + "\nSeen:";
+        for (InputMethodInfo info : imm.getEnabledInputMethodList()) {
+            report += "\n" + info.getId();
+        }
+        new AlertDialog.Builder(this).setMessage(report).show();
     }
 }
